@@ -1,0 +1,13 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# Local environment & Vercel
+.vercel
+.env
+.env.local
+node_modules/

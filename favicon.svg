@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Main Rotor -->
+  <rect x="8" y="15" width="48" height="3.5" rx="1.75" fill="#f8fafc"/>
+  <rect x="30" y="18" width="4" height="6" fill="#94a3b8"/>
+  <!-- Tail Boom -->
+  <path d="M10 31 L27 28 L27 35 L10 34 Z" fill="#0369a1"/>
+  <circle cx="11" cy="31" r="5" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+  <!-- Fuselage -->
+  <path d="M24 24 C36 22 49 25 53 33 C55 37 51 41 44 41 L28 41 C23 41 21 37 22 31 Z" fill="url(#body)"/>
+  <!-- Cockpit Glass -->
+  <path d="M36 25 C44 25 50 28 52 33 L38 33 Z" fill="#bae6fd"/>
+  <!-- Skids -->
+  <path d="M28 41 L26 47 M44 41 L46 47 M21 47 L51 47 C53 47 54 46 55 44" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+</svg>

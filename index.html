@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sky Striker — High-Resolution Helicopter Arcade</title>
+  <meta name="description" content="High-resolution HTML5 Canvas helicopter action game with dynamic lighting, parallax cities, particle effects, and procedural audio." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" aria-label="Sky Striker Helicopter Game"></canvas>
+
+    <!-- In-Game HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group hud-left">
+        <div class="hud-card score-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">DISTANCE</span>
+          <span id="hud-distance" class="hud-value">0 m</span>
+        </div>
+        <div id="hud-combo-badge" class="combo-badge hidden">x1</div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="status-panel">
+          <div class="meter-row">
+            <span class="meter-label">HULL</span>
+            <div id="hud-armor" class="armor-bars">
+              <span class="armor-seg active"></span>
+              <span class="armor-seg active"></span>
+              <span class="armor-seg active"></span>
+            </div>
+            <span id="hud-shield-pill" class="shield-pill hidden">SHIELD</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">CANNON</span>
+            <div class="energy-track">
+              <div id="hud-energy-fill" class="energy-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-quality" class="icon-btn text-pill" title="Toggle Graphics Quality">ULTRA</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause Game (P)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- On-Screen Fire Button (Great for Touch & Mouse players) -->
+    <button id="btn-mobile-fire" class="mobile-fire-btn hidden" aria-label="Fire Pulse Cannon">
+      <span class="fire-icon">⚡</span>
+      <span class="fire-label">FIRE</span>
+    </button>
+
+    <!-- Main Menu Overlay -->
+    <section id="overlay-menu" class="overlay">
+      <div class="panel menu-panel">
+        <div class="badge-top">HD ARCADE FLIGHT ENGINE</div>
+        <h1 class="game-title">SKY <span>STRIKER</span></h1>
+        <p class="game-subtitle">Navigate neon skylines, dodge storm hazards, blast patrol drones, and fly through shifting day-to-night horizons.</p>
+
+        <div class="difficulty-selector" role="group" aria-label="Select Difficulty">
+          <button class="diff-btn" data-diff="cadet">CADET</button>
+          <button class="diff-btn active" data-diff="veteran">VETERAN</button>
+          <button class="diff-btn" data-diff="ace">ACE</button>
+        </div>
+
+        <button id="btn-start" class="primary-btn">
+          <span>LAUNCH MISSION</span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+        <div class="best-score-strip">
+          <span>PERSONAL BEST</span>
+          <strong id="menu-best-score">0</strong>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <kbd>SPACE</kbd> / <kbd>HOLD CLICK</kbd>
+            <span>Ascend / Climb</span>
+          </div>
+          <div class="control-item">
+            <kbd>F</kbd> / <kbd>RIGHT CLICK</kbd>
+            <span>Pulse Cannon</span>
+          </div>
+          <div class="control-item">
+            <kbd>P</kbd> / <kbd>M</kbd>
+            <span>Pause / Mute</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div class="badge-top">FLIGHT SYSTEMS ON HOLD</div>
+        <h2 class="overlay-title">MISSION PAUSED</h2>
+        <div class="action-stack">
+          <button id="btn-resume" class="primary-btn">RESUME FLIGHT</button>
+          <button id="btn-pause-restart" class="secondary-btn">RESTART MISSION</button>
+          <button id="btn-pause-menu" class="ghost-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="overlay-gameover" class="overlay hidden">
+      <div class="panel debrief-panel">
+        <div id="new-record-badge" class="record-badge hidden">★ NEW HIGH SCORE ★</div>
+        <h2 class="overlay-title danger-text">AIRCRAFT DOWN</h2>
+        <p class="debrief-sub">Black box flight telemetry recovered.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <strong id="go-score" class="stat-val accent">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">DISTANCE</span>
+            <strong id="go-distance" class="stat-val">0 m</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">DRONES CLEARED</span>
+            <strong id="go-drones" class="stat-val">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <strong id="go-best" class="stat-val gold">0</strong>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button id="btn-restart" class="primary-btn">FLY AGAIN</button>
+          <button id="btn-go-menu" class="secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Game Scripts (Ordered for both direct file opening and Vercel hosting) -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
